@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase - Your Online Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .cart-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .form-error {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+        
+        .form-success {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="text-2xl font-bold text-indigo-600">🛍️ ShopEase</div>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" onclick="showPage('home')" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                        <a href="#" onclick="showPage('products')" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Products</a>
+                        <a href="#" onclick="showPage('about')" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                        <a href="#" onclick="showPage('contact')" class="nav-link text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- User Authentication Section -->
+                    <div id="auth-section" class="flex items-center space-x-4">
+                        <!-- Logged out state -->
+                        <div id="logged-out" class="flex items-center space-x-2">
+                            <button onclick="showPage('login')" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                                Login
+                            </button>
+                            <button onclick="showPage('register')" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                                Sign Up
+                            </button>
+                        </div>
+                        
+                        <!-- Logged in state -->
+                        <div id="logged-in" class="hidden flex items-center space-x-4">
+                            <div class="relative">
+                                <button onclick="toggleUserMenu()" class="flex items-center space-x-2 text-gray-700 hover:text-indigo-600 transition-colors">
+                                    <div class="w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center text-sm font-semibold">
+                                        <span id="user-avatar">U</span>
+                                    </div>
+                                    <span id="user-name">User</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                
+                                <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                    <a href="#" onclick="showPage('profile')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                                    <a href="#" onclick="showPage('orders')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">My Orders</a>
+                                    <div class="border-t border-gray-100"></div>
+                                    <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showPage('cart')" class="relative bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        🛒 Cart
+                        <span id="cart-count" class="cart-badge absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Homepage -->
+    <div id="home-page" class="page">
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center fade-in">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-6">Welcome to ShopEase</h1>
+                    <p class="text-xl md:text-2xl mb-8 opacity-90">Discover amazing products at unbeatable prices</p>
+                    <button onclick="showPage('products')" class="bg-white text-indigo-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors">
+                        Shop Now
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Categories -->
+        <section class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">Shop by Category</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="category-card bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer" onclick="filterByCategory('electronics')">
+                        <div class="h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                            <span class="text-6xl">📱</span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Electronics</h3>
+                            <p class="text-gray-600">Latest gadgets and tech</p>
+                        </div>
+                    </div>
+                    
+                    <div class="category-card bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer" onclick="filterByCategory('clothing')">
+                        <div class="h-48 bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center">
+                            <span class="text-6xl">👕</span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Clothing</h3>
+                            <p class="text-gray-600">Fashion for everyone</p>
+                        </div>
+                    </div>
+                    
+                    <div class="category-card bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer" onclick="filterByCategory('home')">
+                        <div class="h-48 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                            <span class="text-6xl">🏠</span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Home & Garden</h3>
+                            <p class="text-gray-600">Make your space beautiful</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Products -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">Featured Products</h2>
+                <div id="featured-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Featured products will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="page hidden">
+        <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-md w-full space-y-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-gray-900">Sign in to your account</h2>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Or 
+                        <a href="#" onclick="showPage('register')" class="font-medium text-indigo-600 hover:text-indigo-500">
+                            create a new account
+                        </a>
+                    </p>
+                </div>
+                
+                <form id="login-form" class="mt-8 space-y-6" onsubmit="handleLogin(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="login-email" class="block text-sm font-medium text-gray-700">Email address</label>
+                            <input id="login-email" name="email" type="email" required 
+                                   class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" 
+                                   placeholder="Enter your email">
+                            <div id="login-email-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                        
+                        <div>
+                            <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                            <input id="login-password" name="password" type="password" required 
+                                   class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" 
+                                   placeholder="Enter your password">
+                            <div id="login-password-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                            <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+                                Remember me
+                            </label>
+                        </div>
+
+                        <div class="text-sm">
+                            <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500">
+                                Forgot your password?
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Sign in
+                        </button>
+                    </div>
+                    
+                    <div id="login-message" class="hidden text-center text-sm"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Page -->
+    <div id="register-page" class="page hidden">
+        <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-md w-full space-y-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-gray-900">Create your account</h2>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Or 
+                        <a href="#" onclick="showPage('login')" class="font-medium text-indigo-600 hover:text-indigo-500">
+                            sign in to existing account
+                        </a>
+                    </p>
+                </div>
+                
+                <form id="register-form" class="mt-8 space-y-6" onsubmit="handleRegister(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="register-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <input id="register-name" name="name" type="text" required 
+                                   class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" 
+                                   placeholder="Enter your full name">
+                            <div id="register-name-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                        
+                        <div>
+                            <label for="register-email" class="block text-sm font-medium text-gray-700">Email address</label>
+                            <input id="register-email" name="email" type="email" required 
+                                   class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" 
+                                   placeholder="Enter your email">
+                            <div id="register-email-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                        
+                        <div>
+                            <label for="register-password" class="block text-sm font-medium text-gray-700">Password</label>
+                            <input id="register-password" name="password" type="password" required 
+                                   class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" 
+                                   placeholder="Create a password">
+                            <div id="register-password-error" class="hidden text-red-500 text-xs mt-1"></div>
+                            <div class="text-xs text-gray-500 mt-1">Password must be at least 8 characters long</div>
+                        </div>
+                        
+                        <div>
+                            <label for="register-confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                            <input id="register-confirm-password" name="confirmPassword" type="password" required 
+                                   class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm" 
+                                   placeholder="Confirm your password">
+                            <div id="register-confirm-password-error" class="hidden text-red-500 text-xs mt-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <input id="terms-agreement" name="terms" type="checkbox" required class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                        <label for="terms-agreement" class="ml-2 block text-sm text-gray-900">
+                            I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms and Conditions</a>
+                        </label>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Create Account
+                        </button>
+                    </div>
+                    
+                    <div id="register-message" class="hidden text-center text-sm"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about-page" class="page hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Hero Section -->
+            <div class="text-center mb-16">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">About ShopEase</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    We're passionate about bringing you the best shopping experience with quality products, 
+                    competitive prices, and exceptional customer service.
+                </p>
+            </div>
+
+            <!-- Our Story -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Our Story</h2>
+                    <p class="text-gray-600 mb-4">
+                        Founded in 2020, ShopEase started with a simple mission: to make online shopping 
+                        easier, more enjoyable, and accessible to everyone. What began as a small startup 
+                        has grown into a trusted platform serving thousands of customers worldwide.
+                    </p>
+                    <p class="text-gray-600 mb-4">
+                        We believe that shopping should be a delightful experience, not a chore. That's why 
+                        we've carefully curated our product selection, streamlined our checkout process, 
+                        and built a customer service team that truly cares about your satisfaction.
+                    </p>
+                    <p class="text-gray-600">
+                        Today, we continue to innovate and improve, always keeping our customers at the 
+                        heart of everything we do.
+                    </p>
+                </div>
+                <div class="bg-gradient-to-br from-indigo-100 to-purple-100 rounded-lg p-8 text-center">
+                    <div class="text-6xl mb-4">🛍️</div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">10,000+</h3>
+                    <p class="text-gray-600">Happy Customers</p>
+                </div>
+            </div>
+
+            <!-- Our Values -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Our Values</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🎯</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Quality First</h3>
+                        <p class="text-gray-600">
+                            We carefully select every product to ensure it meets our high standards 
+                            for quality and value.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">💚</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Customer Care</h3>
+                        <p class="text-gray-600">
+                            Your satisfaction is our priority. We're here to help with any questions 
+                            or concerns you may have.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">⚡</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Fast & Reliable</h3>
+                        <p class="text-gray-600">
+                            Quick shipping, secure payments, and reliable service you can count on 
+                            every time you shop.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Section -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Meet Our Team</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-24 h-24 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl text-white font-bold">JS</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Jane Smith</h3>
+                        <p class="text-indigo-600 mb-2">CEO & Founder</p>
+                        <p class="text-gray-600 text-sm">
+                            Passionate about creating exceptional shopping experiences and building 
+                            lasting customer relationships.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-24 h-24 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl text-white font-bold">MD</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Mike Davis</h3>
+                        <p class="text-indigo-600 mb-2">Head of Operations</p>
+                        <p class="text-gray-600 text-sm">
+                            Ensures smooth operations and timely delivery of products to customers 
+                            around the world.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-24 h-24 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl text-white font-bold">SL</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Sarah Lee</h3>
+                        <p class="text-indigo-600 mb-2">Customer Success Manager</p>
+                        <p class="text-gray-600 text-sm">
+                            Dedicated to providing outstanding customer support and ensuring every 
+                            customer has a great experience.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-8 text-white">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div>
+                        <div class="text-3xl font-bold mb-2">10K+</div>
+                        <div class="text-indigo-100">Happy Customers</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold mb-2">5K+</div>
+                        <div class="text-indigo-100">Products</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold mb-2">50+</div>
+                        <div class="text-indigo-100">Countries</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold mb-2">4.8★</div>
+                        <div class="text-indigo-100">Customer Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact-page" class="page hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Header -->
+            <div class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">Contact Us</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    We'd love to hear from you! Get in touch with us for any questions, 
+                    feedback, or support you need.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Contact Form -->
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Send us a Message</h2>
+                    
+                    <form id="contact-form" onsubmit="handleContactForm(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="contact-name" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Full Name *
+                                </label>
+                                <input id="contact-name" type="text" required 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="Your full name">
+                            </div>
+                            
+                            <div>
+                                <label for="contact-email" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Email Address *
+                                </label>
+                                <input id="contact-email" type="email" required 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="your@email.com">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="contact-subject" class="block text-sm font-medium text-gray-700 mb-2">
+                                Subject *
+                            </label>
+                            <select id="contact-subject" required 
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="">Select a subject</option>
+                                <option value="general">General Inquiry</option>
+                                <option value="support">Customer Support</option>
+                                <option value="order">Order Issue</option>
+                                <option value="return">Returns & Refunds</option>
+                                <option value="partnership">Partnership</option>
+                                <option value="feedback">Feedback</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="contact-message" class="block text-sm font-medium text-gray-700 mb-2">
+                                Message *
+                            </label>
+                            <textarea id="contact-message" rows="5" required 
+                                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                      placeholder="Tell us how we can help you..."></textarea>
+                        </div>
+                        
+                        <button type="submit" 
+                                class="w-full bg-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-indigo-700 transition-colors">
+                            Send Message
+                        </button>
+                        
+                        <div id="contact-message-status" class="hidden text-center text-sm"></div>
+                    </form>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="space-y-8">
+                    <!-- Contact Details -->
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Get in Touch</h2>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <span class="text-xl">📍</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800 mb-1">Address</h3>
+                                    <p class="text-gray-600">
+                                        123 Commerce Street<br>
+                                        Business District<br>
+                                        New York, NY 10001
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <span class="text-xl">📞</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800 mb-1">Phone</h3>
+                                    <p class="text-gray-600">
+                                        Customer Service: (555) 123-4567<br>
+                                        Business Hours: Mon-Fri 9AM-6PM EST
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <span class="text-xl">📧</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800 mb-1">Email</h3>
+                                    <p class="text-gray-600">
+                                        General: info@shopease.com<br>
+                                        Support: support@shopease.com<br>
+                                        Business: business@shopease.com
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ Section -->
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Frequently Asked Questions</h2>
+                        
+                        <div class="space-y-4">
+                            <div class="border-b border-gray-200 pb-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">How long does shipping take?</h3>
+                                <p class="text-gray-600 text-sm">
+                                    Standard shipping takes 5-7 business days. Express shipping is available 
+                                    for 2-3 business days delivery.
+                                </p>
+                            </div>
+                            
+                            <div class="border-b border-gray-200 pb-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">What's your return policy?</h3>
+                                <p class="text-gray-600 text-sm">
+                                    We offer a 30-day return policy for most items. Items must be in 
+                                    original condition with tags attached.
+                                </p>
+                            </div>
+                            
+                            <div class="border-b border-gray-200 pb-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">Do you ship internationally?</h3>
+                                <p class="text-gray-600 text-sm">
+                                    Yes! We ship to over 50 countries worldwide. Shipping costs and 
+                                    delivery times vary by location.
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <h3 class="font-semibold text-gray-800 mb-2">How can I track my order?</h3>
+                                <p class="text-gray-600 text-sm">
+                                    Once your order ships, you'll receive a tracking number via email. 
+                                    You can also check your order status in your account.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Hours -->
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-8 text-white">
+                        <h2 class="text-xl font-bold mb-4">Business Hours</h2>
+                        <div class="space-y-2 text-indigo-100">
+                            <div class="flex justify-between">
+                                <span>Monday - Friday:</span>
+                                <span>9:00 AM - 6:00 PM EST</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Saturday:</span>
+                                <span>10:00 AM - 4:00 PM EST</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Sunday:</span>
+                                <span>Closed</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-indigo-400">
+                            <p class="text-sm text-indigo-100">
+                                💬 Live chat support available 24/7 on our website
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Page -->
+    <div id="profile-page" class="page hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-3xl font-bold mb-8 text-gray-800">My Profile</h1>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center space-x-6 mb-8">
+                    <div class="w-20 h-20 bg-indigo-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
+                        <span id="profile-avatar">U</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-semibold" id="profile-name">User Name</h2>
+                        <p class="text-gray-600" id="profile-email">user@email.com</p>
+                        <p class="text-sm text-gray-500">Member since <span id="profile-join-date">2024</span></p>
+                    </div>
+                </div>
+                
+                <form id="profile-form" onsubmit="updateProfile(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="profile-name-input" class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <input id="profile-name-input" type="text" required 
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        
+                        <div>
+                            <label for="profile-email-input" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input id="profile-email-input" type="email" required 
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        
+                        <div>
+                            <label for="profile-phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                            <input id="profile-phone" type="tel" 
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        
+                        <div>
+                            <label for="profile-address" class="block text-sm font-medium text-gray-700">Address</label>
+                            <input id="profile-address" type="text" 
+                                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                            Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Orders Page -->
+    <div id="orders-page" class="page hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-3xl font-bold mb-8 text-gray-800">My Orders</h1>
+            
+            <div id="orders-list" class="space-y-6">
+                <!-- Orders will be populated by JavaScript -->
+            </div>
+            
+            <div id="no-orders" class="text-center py-16 hidden">
+                <div class="text-6xl mb-4">📦</div>
+                <h2 class="text-2xl font-semibold mb-4 text-gray-600">No orders yet</h2>
+                <p class="text-gray-500 mb-6">Start shopping to see your orders here</p>
+                <button onclick="showPage('products')" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors">
+                    Start Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Page -->
+    <div id="products-page" class="page hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-3xl font-bold mb-8 text-gray-800">All Products</h1>
+            
+            <!-- Filters -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                <h3 class="text-lg font-semibold mb-4">Filters</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <select id="category-filter" class="w-full border border-gray-300 rounded-md px-3 py-2" onchange="applyFilters()">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="home">Home & Garden</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Price Range</label>
+                        <select id="price-filter" class="w-full border border-gray-300 rounded-md px-3 py-2" onchange="applyFilters()">
+                            <option value="">All Prices</option>
+                            <option value="0-50">$0 - $50</option>
+                            <option value="50-100">$50 - $100</option>
+                            <option value="100-200">$100 - $200</option>
+                            <option value="200+">$200+</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+                        <select id="rating-filter" class="w-full border border-gray-300 rounded-md px-3 py-2" onchange="applyFilters()">
+                            <option value="">All Ratings</option>
+                            <option value="4">4+ Stars</option>
+                            <option value="3">3+ Stars</option>
+                            <option value="2">2+ Stars</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-end">
+                        <button onclick="clearFilters()" class="w-full bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">
+                            Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Page -->
+    <div id="cart-page" class="page hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-3xl font-bold mb-8 text-gray-800">Shopping Cart</h1>
+            
+            <div id="cart-content">
+                <div id="cart-items" class="bg-white rounded-lg shadow-lg">
+                    <!-- Cart items will be populated by JavaScript -->
+                </div>
+                
+                <div id="cart-summary" class="mt-8 bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center text-xl font-bold mb-4">
+                        <span>Total: </span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                    <button onclick="checkout()" class="w-full bg-indigo-600 text-white py-3 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition-colors">
+                        Proceed to Checkout
+                    </button>
+                </div>
+            </div>
+            
+            <div id="empty-cart" class="text-center py-16 hidden">
+                <div class="text-6xl mb-4">🛒</div>
+                <h2 class="text-2xl font-semibold mb-4 text-gray-600">Your cart is empty</h2>
+                <button onclick="showPage('products')" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Page -->
+    <div id="confirmation-page" class="page hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center mb-8 bounce-in">
+                <div class="text-6xl mb-4">✅</div>
+                <h1 class="text-3xl font-bold text-green-600 mb-4">Order Confirmed!</h1>
+                <p class="text-gray-600">Thank you for your purchase. Your order has been successfully placed.</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-xl font-semibold mb-4">Order Details</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <p class="text-sm text-gray-600">Order Number</p>
+                        <p class="font-semibold" id="order-number">#ORD-2024-001</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Order Date</p>
+                        <p class="font-semibold" id="order-date"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Estimated Delivery</p>
+                        <p class="font-semibold" id="delivery-date"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Amount</p>
+                        <p class="font-semibold text-green-600" id="order-total">$0.00</p>
+                    </div>
+                </div>
+                
+                <div class="border-t pt-4">
+                    <h3 class="font-semibold mb-4">Items Ordered</h3>
+                    <div id="order-items">
+                        <!-- Order items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold mb-4">Shipping Information</h2>
+                <div class="text-gray-600" id="shipping-info">
+                    <p>📍 123 Main Street</p>
+                    <p>City, State 12345</p>
+                    <p>📞 (555) 123-4567</p>
+                    <p>📧 customer@email.com</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                <button onclick="showPage('home')" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors mr-4">
+                    Continue Shopping
+                </button>
+                <button onclick="window.print()" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors">
+                    Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">ShopEase</h3>
+                    <p class="text-gray-400">Your trusted online shopping destination for quality products at great prices.</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Shipping Info</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Info</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>📞 (555) 123-4567</li>
+                        <li>📧 support@shopease.com</li>
+                        <li>📍 123 Commerce St, City, State 12345</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-2xl hover:text-blue-400 transition-colors">📘</a>
+                        <a href="#" class="text-2xl hover:text-blue-400 transition-colors">🐦</a>
+                        <a href="#" class="text-2xl hover:text-pink-400 transition-colors">📷</a>
+                        <a href="#" class="text-2xl hover:text-blue-600 transition-colors">💼</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 ShopEase. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Discount Popup -->
+    <div id="discount-popup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 max-w-md mx-4 bounce-in">
+            <div class="text-center">
+                <div class="text-4xl mb-4">🎉</div>
+                <h2 class="text-2xl font-bold mb-4 text-indigo-600">Special Offer!</h2>
+                <p class="text-gray-600 mb-6">Get 20% off your first order with code <span class="font-bold text-indigo-600">WELCOME20</span></p>
+                <div class="flex space-x-4">
+                    <button onclick="closeDiscountPopup()" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        Claim Offer
+                    </button>
+                    <button onclick="closeDiscountPopup()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Maybe Later
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample product data
+        const products = [
+            { id: 1, name: "Wireless Headphones", price: 79.99, category: "electronics", rating: 4.5, image: "🎧" },
+            { id: 2, name: "Cotton T-Shirt", price: 24.99, category: "clothing", rating: 4.2, image: "👕" },
+            { id: 3, name: "Smart Watch", price: 199.99, category: "electronics", rating: 4.7, image: "⌚" },
+            { id: 4, name: "Denim Jeans", price: 59.99, category: "clothing", rating: 4.3, image: "👖" },
+            { id: 5, name: "Plant Pot", price: 15.99, category: "home", rating: 4.1, image: "🪴" },
+            { id: 6, name: "Laptop Stand", price: 39.99, category: "electronics", rating: 4.4, image: "💻" },
+            { id: 7, name: "Throw Pillow", price: 29.99, category: "home", rating: 4.0, image: "🛏️" },
+            { id: 8, name: "Running Shoes", price: 89.99, category: "clothing", rating: 4.6, image: "👟" },
+            { id: 9, name: "Table Lamp", price: 45.99, category: "home", rating: 4.2, image: "💡" },
+            { id: 10, name: "Bluetooth Speaker", price: 129.99, category: "electronics", rating: 4.8, image: "🔊" },
+            { id: 11, name: "Hoodie", price: 49.99, category: "clothing", rating: 4.4, image: "🧥" },
+            { id: 12, name: "Wall Clock", price: 34.99, category: "home", rating: 4.1, image: "🕐" }
+        ];
+
+        let cart = [];
+        let currentPage = 'home';
+        let filteredProducts = [...products];
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('shopease_users') || '[]');
+        let orders = JSON.parse(localStorage.getItem('shopease_orders') || '[]');
+
+        // Initialize the app
+        function init() {
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('shopease_current_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateAuthUI();
+            }
+            
+            showPage('home');
+            displayFeaturedProducts();
+            displayProducts();
+            updateCartUI();
+            
+            // Show discount popup after 3 seconds for new users
+            setTimeout(() => {
+                if (!currentUser) {
+                    showDiscountPopup();
+                }
+            }, 3000);
+            
+            // Close user menu when clicking outside
+            document.addEventListener('click', function(event) {
+                const userMenu = document.getElementById('user-menu');
+                const userButton = event.target.closest('[onclick="toggleUserMenu()"]');
+                if (!userButton && !userMenu.contains(event.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+        }
+
+        // Authentication functions
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Clear previous errors
+            clearFormErrors('login');
+            
+            // Validate inputs
+            if (!validateEmail(email)) {
+                showFieldError('login-email', 'Please enter a valid email address');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showFieldError('login-password', 'Password must be at least 8 characters');
+                return;
+            }
+            
+            // Check if user exists
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('shopease_current_user', JSON.stringify(user));
+                updateAuthUI();
+                showMessage('login-message', 'Login successful!', 'success');
+                setTimeout(() => showPage('home'), 1000);
+            } else {
+                showMessage('login-message', 'Invalid email or password', 'error');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            // Clear previous errors
+            clearFormErrors('register');
+            
+            let hasErrors = false;
+            
+            // Validate inputs
+            if (name.length < 2) {
+                showFieldError('register-name', 'Name must be at least 2 characters');
+                hasErrors = true;
+            }
+            
+            if (!validateEmail(email)) {
+                showFieldError('register-email', 'Please enter a valid email address');
+                hasErrors = true;
+            }
+            
+            if (password.length < 8) {
+                showFieldError('register-password', 'Password must be at least 8 characters');
+                hasErrors = true;
+            }
+            
+            if (password !== confirmPassword) {
+                showFieldError('register-confirm-password', 'Passwords do not match');
+                hasErrors = true;
+            }
+            
+            // Check if user already exists
+            if (users.find(u => u.email === email)) {
+                showFieldError('register-email', 'An account with this email already exists');
+                hasErrors = true;
+            }
+            
+            if (hasErrors) return;
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password,
+                joinDate: new Date().toISOString(),
+                phone: '',
+                address: ''
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('shopease_users', JSON.stringify(users));
+            
+            currentUser = newUser;
+            localStorage.setItem('shopease_current_user', JSON.stringify(newUser));
+            
+            updateAuthUI();
+            showMessage('register-message', 'Account created successfully!', 'success');
+            setTimeout(() => showPage('home'), 1000);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('shopease_current_user');
+            cart = [];
+            updateAuthUI();
+            updateCartUI();
+            showPage('home');
+            showNotification('Logged out successfully');
+        }
+
+        function updateAuthUI() {
+            const loggedOut = document.getElementById('logged-out');
+            const loggedIn = document.getElementById('logged-in');
+            const userMenu = document.getElementById('user-menu');
+            
+            if (currentUser) {
+                loggedOut.classList.add('hidden');
+                loggedIn.classList.remove('hidden');
+                
+                // Update user info
+                document.getElementById('user-name').textContent = currentUser.name;
+                document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+                
+                // Update profile page
+                document.getElementById('profile-name').textContent = currentUser.name;
+                document.getElementById('profile-email').textContent = currentUser.email;
+                document.getElementById('profile-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+                document.getElementById('profile-join-date').textContent = new Date(currentUser.joinDate).getFullYear();
+                
+                // Fill profile form
+                document.getElementById('profile-name-input').value = currentUser.name;
+                document.getElementById('profile-email-input').value = currentUser.email;
+                document.getElementById('profile-phone').value = currentUser.phone || '';
+                document.getElementById('profile-address').value = currentUser.address || '';
+                
+                // Load user orders
+                loadUserOrders();
+            } else {
+                loggedOut.classList.remove('hidden');
+                loggedIn.classList.add('hidden');
+                userMenu.classList.add('hidden');
+            }
+        }
+
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('user-menu');
+            userMenu.classList.toggle('hidden');
+        }
+
+        function updateProfile(event) {
+            event.preventDefault();
+            
+            if (!currentUser) return;
+            
+            const name = document.getElementById('profile-name-input').value;
+            const email = document.getElementById('profile-email-input').value;
+            const phone = document.getElementById('profile-phone').value;
+            const address = document.getElementById('profile-address').value;
+            
+            // Update user data
+            currentUser.name = name;
+            currentUser.email = email;
+            currentUser.phone = phone;
+            currentUser.address = address;
+            
+            // Update in users array
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('shopease_users', JSON.stringify(users));
+            }
+            
+            localStorage.setItem('shopease_current_user', JSON.stringify(currentUser));
+            updateAuthUI();
+            showNotification('Profile updated successfully!');
+        }
+
+        function loadUserOrders() {
+            if (!currentUser) return;
+            
+            const userOrders = orders.filter(order => order.userId === currentUser.id);
+            const ordersList = document.getElementById('orders-list');
+            const noOrders = document.getElementById('no-orders');
+            
+            if (userOrders.length === 0) {
+                ordersList.innerHTML = '';
+                noOrders.classList.remove('hidden');
+                return;
+            }
+            
+            noOrders.classList.add('hidden');
+            ordersList.innerHTML = userOrders.map(order => `
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold">Order #${order.orderNumber}</h3>
+                            <p class="text-gray-600">Placed on ${new Date(order.date).toLocaleDateString()}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-green-600">$${order.total.toFixed(2)}</p>
+                            <span class="inline-block px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                ${order.status}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <h4 class="font-medium mb-2">Items:</h4>
+                        <div class="space-y-2">
+                            ${order.items.map(item => `
+                                <div class="flex justify-between items-center text-sm">
+                                    <div class="flex items-center space-x-2">
+                                        <span>${item.image}</span>
+                                        <span>${item.name} x${item.quantity}</span>
+                                    </div>
+                                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Form validation helpers
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + '-error');
+            
+            field.classList.add('form-error');
+            field.classList.add('shake');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            
+            setTimeout(() => field.classList.remove('shake'), 500);
+        }
+
+        function clearFormErrors(formType) {
+            const form = document.getElementById(formType + '-form');
+            const inputs = form.querySelectorAll('input');
+            const errors = form.querySelectorAll('[id$="-error"]');
+            
+            inputs.forEach(input => {
+                input.classList.remove('form-error', 'form-success');
+            });
+            
+            errors.forEach(error => {
+                error.classList.add('hidden');
+                error.textContent = '';
+            });
+        }
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `text-center text-sm ${type === 'success' ? 'text-green-600' : 'text-red-600'}`;
+            element.classList.remove('hidden');
+        }
+
+        // Page navigation
+        function showPage(page) {
+            // Check if user needs to be logged in for certain pages
+            if (['profile', 'orders'].includes(page) && !currentUser) {
+                showPage('login');
+                showNotification('Please log in to access this page');
+                return;
+            }
+            
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            
+            // Show selected page
+            document.getElementById(page + '-page').classList.remove('hidden');
+            currentPage = page;
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-indigo-600', 'font-semibold');
+                link.classList.add('text-gray-700');
+            });
+            
+            if (page === 'cart') {
+                updateCartDisplay();
+            } else if (page === 'orders') {
+                loadUserOrders();
+            }
+        }
+
+        // Display featured products on homepage
+        function displayFeaturedProducts() {
+            const container = document.getElementById('featured-products');
+            const featured = products.slice(0, 4);
+            
+            container.innerHTML = featured.map(product => createProductCard(product)).join('');
+        }
+
+        // Display all products
+        function displayProducts() {
+            const container = document.getElementById('products-grid');
+            container.innerHTML = filteredProducts.map(product => createProductCard(product)).join('');
+        }
+
+        // Create product card HTML
+        function createProductCard(product) {
+            const stars = '⭐'.repeat(Math.floor(product.rating));
+            return `
+                <div class="product-card bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                        <span class="text-6xl">${product.image}</span>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg mb-2">${product.name}</h3>
+                        <div class="flex items-center mb-2">
+                            <span class="text-sm">${stars}</span>
+                            <span class="text-sm text-gray-600 ml-1">(${product.rating})</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xl font-bold text-indigo-600">$${product.price}</span>
+                            <button onclick="addToCart(${product.id})" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Add product to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCartUI();
+            showNotification('Product added to cart!');
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+            updateCartDisplay();
+        }
+
+        // Update quantity
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartUI();
+                    updateCartDisplay();
+                }
+            }
+        }
+
+        // Update cart UI
+        function updateCartUI() {
+            const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = cartCount;
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const emptyCart = document.getElementById('empty-cart');
+            const cartContent = document.getElementById('cart-content');
+            
+            if (cart.length === 0) {
+                emptyCart.classList.remove('hidden');
+                cartContent.classList.add('hidden');
+                return;
+            }
+            
+            emptyCart.classList.add('hidden');
+            cartContent.classList.remove('hidden');
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `$${total.toFixed(2)}`;
+            
+            cartItems.innerHTML = cart.map(item => `
+                <div class="flex items-center justify-between p-4 border-b">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                            <span class="text-2xl">${item.image}</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">${item.name}</h3>
+                            <p class="text-gray-600">$${item.price}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300 transition-colors">-</button>
+                            <span class="w-8 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300 transition-colors">+</button>
+                        </div>
+                        <div class="text-lg font-semibold">$${(item.price * item.quantity).toFixed(2)}</div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 transition-colors">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter functions
+        function filterByCategory(category) {
+            document.getElementById('category-filter').value = category;
+            showPage('products');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const categoryFilter = document.getElementById('category-filter').value;
+            const priceFilter = document.getElementById('price-filter').value;
+            const ratingFilter = document.getElementById('rating-filter').value;
+            
+            filteredProducts = products.filter(product => {
+                // Category filter
+                if (categoryFilter && product.category !== categoryFilter) return false;
+                
+                // Price filter
+                if (priceFilter) {
+                    const [min, max] = priceFilter.split('-').map(p => p === '+' ? Infinity : parseFloat(p));
+                    if (max && (product.price < min || product.price > max)) return false;
+                    if (!max && product.price < min) return false;
+                }
+                
+                // Rating filter
+                if (ratingFilter && product.rating < parseFloat(ratingFilter)) return false;
+                
+                return true;
+            });
+            
+            displayProducts();
+        }
+
+        function clearFilters() {
+            document.getElementById('category-filter').value = '';
+            document.getElementById('price-filter').value = '';
+            document.getElementById('rating-filter').value = '';
+            filteredProducts = [...products];
+            displayProducts();
+        }
+
+        // Checkout process
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            if (!currentUser) {
+                showNotification('Please log in to complete your purchase');
+                showPage('login');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const orderNumber = 'ORD-' + Date.now();
+            const orderDate = new Date().toISOString();
+            const deliveryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString();
+            
+            // Create order
+            const order = {
+                id: Date.now(),
+                userId: currentUser.id,
+                orderNumber: orderNumber,
+                date: orderDate,
+                items: [...cart],
+                total: total,
+                status: 'Processing'
+            };
+            
+            orders.push(order);
+            localStorage.setItem('shopease_orders', JSON.stringify(orders));
+            
+            // Update order confirmation page
+            document.getElementById('order-number').textContent = '#' + orderNumber;
+            document.getElementById('order-date').textContent = new Date(orderDate).toLocaleDateString();
+            document.getElementById('delivery-date').textContent = deliveryDate;
+            document.getElementById('order-total').textContent = `$${total.toFixed(2)}`;
+            
+            const orderItems = document.getElementById('order-items');
+            orderItems.innerHTML = cart.map(item => `
+                <div class="flex justify-between items-center py-2">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xl">${item.image}</span>
+                        <div>
+                            <p class="font-medium">${item.name}</p>
+                            <p class="text-sm text-gray-600">Qty: ${item.quantity}</p>
+                        </div>
+                    </div>
+                    <p class="font-semibold">$${(item.price * item.quantity).toFixed(2)}</p>
+                </div>
+            `).join('');
+            
+            // Update shipping info with user data
+            const shippingInfo = document.getElementById('shipping-info');
+            shippingInfo.innerHTML = `
+                <p>📍 ${currentUser.address || '123 Main Street'}</p>
+                <p>City, State 12345</p>
+                <p>📞 ${currentUser.phone || '(555) 123-4567'}</p>
+                <p>📧 ${currentUser.email}</p>
+            `;
+            
+            // Clear cart and show confirmation
+            cart = [];
+            updateCartUI();
+            showPage('confirmation');
+        }
+
+        // Discount popup
+        function showDiscountPopup() {
+            document.getElementById('discount-popup').classList.remove('hidden');
+        }
+
+        function closeDiscountPopup() {
+            document.getElementById('discount-popup').classList.add('hidden');
+        }
+
+        // Contact form handler
+        function handleContactForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value;
+            
+            // Simulate form submission
+            const statusElement = document.getElementById('contact-message-status');
+            statusElement.textContent = 'Sending message...';
+            statusElement.className = 'text-center text-sm text-blue-600';
+            statusElement.classList.remove('hidden');
+            
+            // Simulate processing delay
+            setTimeout(() => {
+                statusElement.textContent = 'Thank you! Your message has been sent successfully. We\'ll get back to you within 24 hours.';
+                statusElement.className = 'text-center text-sm text-green-600';
+                
+                // Reset form
+                document.getElementById('contact-form').reset();
+                
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    statusElement.classList.add('hidden');
+                }, 5000);
+            }, 1500);
+        }
+
+        // Notification system
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 slide-in';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98587a2c06987f88',t:'MTc1ODk0OTY0NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
